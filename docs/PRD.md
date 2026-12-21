@@ -108,9 +108,9 @@ Setiap fitur diklasifikasikan statusnya terhadap kondisi repository saat ini:
 |---|---|---|---|
 | **FR-PUB-01** | **Beranda (Landing Page)** | `[Perlu Diperbaiki]` | Menampilkan status lab real-time, hero section dengan CTA utama (Jadwal & Reservasi), ringkasan profil, highlight fasilitas, artikel terbaru, pratinjau jadwal, dan kontak. Memperbaiki layout responsif dan mengaktifkan `LabStatusBar` secara global. |
 | **FR-PUB-02** | **Profil & Kepengurusan Lab** | `[Perlu Diperbaiki]` | Menampilkan visi, misi, profil lab, dan daftar pengurus/asisten lab. Mengubah data pengurus dari hardcoded (`Pengurus.jsx`) menjadi dinamis dari database (atau minimal JSON/CMS terkelola admin) serta memperbaiki UI tabel/kartu profil. |
-| **FR-PUB-03** | **Informasi Laboratorium & Layanan** | `[Baru]` | Halaman/bagian khusus yang menjelaskan tata tertib, jam operasional, layanan praktikum, dan prosedur peminjaman laboratorium secara jelas. |
+| **FR-PUB-03** | **Informasi Layanan & FAQ** | `[Baru]` | Halaman/bagian khusus yang menjelaskan tata tertib, jam operasional, layanan praktikum, prosedur peminjaman laboratorium, serta **FAQ (Frequently Asked Questions)** sebagai pusat bantuan mandiri bagi mahasiswa dan pengunjung. |
 | **FR-PUB-04** | **Fasilitas & Inventaris Publik** | `[Perlu Diperbaiki]` | Mengembangkan 3 kartu statis di `App.jsx` menjadi halaman katalog fasilitas ruangan (kapasitas, spesifikasi PC/jaringan) dan daftar inventaris/peralatan yang dapat dipinjam beserta status ketersediaannya. |
-| **FR-PUB-05** | **Artikel & Dokumentasi Kegiatan** | `[Perlu Diperbaiki]` | Menggabungkan duplikasi `Articles.jsx` & `ArtikelFull.jsx`, menambahkan route detail artikel (`/artikel/:id`), kategori/tag (Berita, Pengumuman, Dokumentasi Kegiatan), serta fitur pencarian/filter. |
+| **FR-PUB-05** | **Artikel & Dokumentasi Kegiatan** | `[Perlu Diperbaiki]` | Menggabungkan duplikasi `Articles.jsx` & `ArtikelFull.jsx`, menambahkan route detail artikel (`/artikel/:id`), kategori/tag (**Kegiatan, Pengumuman, Info Praktikum, Rekrutmen Asisten**), serta fitur pencarian/filter. |
 | **FR-PUB-06** | **Informasi & Formulir Kontak** | `[Existing]` | Menampilkan alamat, telepon, email, jam operasional, peta lokasi (Google Maps embed), dan form pengiriman pesan (`POST /kontak`) dengan validasi input dan feedback yang jelas. |
 
 ### B. Layanan Laboratorium
@@ -221,6 +221,7 @@ Input Email & Password ──► POST /auth/login
 - `/artikel` — **Artikel & Dokumentasi Kegiatan** (Daftar Artikel, Pencarian/Filter Kategori)
   - `/artikel/:id` — **Detail Artikel** (Halaman khusus baca artikel lengkap)
 - `/dokumen` — **Pusat Dokumen & Modul** (SOP, Formulir, Modul Praktikum)
+- `/faq` — **Pusat Bantuan & FAQ** (Pertanyaan umum seputar praktikum & prosedur peminjaman lab)
 
 ### 10.2 Halaman Administrasi (Terproteksi Auth)
 - `/admin/login` — **Login Admin / Asisten**
@@ -256,6 +257,7 @@ Prioritas disusun berdasarkan urgensi perbaikan fondasi, dampak terhadap penggun
 2. **Pusat Dokumen & Manajemen Dokumen:** Upload dan unduh SOP, tata tertib, serta modul praktikum (PDF).
 3. **Manajemen Pengurus Dinamis:** Memindahkan data pengurus di `Pengurus.jsx` ke database agar bisa diperbarui setiap periode kepengurusan tanpa edit kode.
 4. **Manajemen Pesan Kontak Lanjutan:** Status *Sudah Dibaca* dan fitur hapus pesan di Admin Panel.
+5. **Halaman FAQ & Pusat Bantuan:** Daftar pertanyaan umum untuk mengurangi pertanyaan berulang di form kontak.
 
 ### Could Have (Opsional / Pengembangan Lanjutan - Fase 4)
 1. **Notifikasi Email Otomatis:** Pengiriman email konfirmasi saat reservasi dibuat, disetujui, atau ditolak.
@@ -388,7 +390,11 @@ Pengembangan dibagi menjadi 4 fase terstruktur:
 
 Fitur-fitur berikut dapat dipertimbangkan setelah sistem inti berjalan stabil:
 1. Integrasi notifikasi email (Nodemailer/SMTP) atau WhatsApp gateway untuk pemberitahuan status reservasi otomatis.
-2. Sistem login mahasiswa terintegrasi (SSO kampus atau akun terdaftar) untuk riwayat peminjaman dan absensi praktikum.
+2. **Portal LMS Praktikum Terintegrasi** *(referensi Ketua Lab: `https://labinformatika.com/`)*:
+   - Sistem akun mahasiswa & validasi NIM.
+   - Kartu Praktikan (PDF) & Absensi Praktikum berbasis **QR Code** real-time.
+   - Pengumpulan tugas praktikum, sistem penilaian oleh asisten, dan dashboard progres keaktifan.
+   - Pengunduhan **Sertifikat Praktikum** otomatis berdasarkan kelayakan presensi dan nilai.
 3. Pelaporan dan ekspor statistik penggunaan lab bulanan/semester (PDF/Excel).
 4. Peminjaman inventaris/alat berbasis QR Code untuk mempermudah serah terima barang di laboratorium.
 5. Migrasi penyimpanan file (`uploads/`) ke Cloud Object Storage (mis. S3 / Cloudinary) jika volume dokumentasi dan modul meningkat.
@@ -407,3 +413,4 @@ Fitur-fitur berikut dapat dipertimbangkan setelah sistem inti berjalan stabil:
 1. **Palet Warna Desain:** Penentuan skema warna utama untuk Light Mode dan Dark Mode pada tahap perancangan UI/UX.
 2. **Ruang Lingkup Inventaris Publik:** Apakah halaman publik hanya menampilkan fasilitas & alat yang dapat dipinjam, atau seluruh daftar inventaris laboratorium.
 3. **Target Deployment:** Lokasi hosting backend Express & database MongoDB, serta kepastian penggunaan domain `devlabfortirta.cloud` (yang tercatat di `vite.config.js`).
+4. **Adopsi Fitur LMS Praktikum (`labinformatika.com`):** Konfirmasi apakah fitur LMS penuh (akun mahasiswa, absensi QR Code, pengumpulan tugas, dan sertifikat praktikum) tetap ditempatkan di *Future Improvements* (tahap lanjutan) atau perlu diprioritaskan lebih awal.
