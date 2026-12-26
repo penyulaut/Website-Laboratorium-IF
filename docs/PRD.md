@@ -123,6 +123,7 @@ Setiap fitur diklasifikasikan statusnya terhadap kondisi repository saat ini:
 | **FR-SRV-04** | **Informasi Ketersediaan Slot Lab** | `[Baru]` | Menampilkan slot waktu yang tersedia vs terpakai per tanggal pada ruangan lab utama (1 ruangan) sebelum mahasiswa mengisi form reservasi. |
 | **FR-SRV-05** | **Pengajuan Peminjaman / Reservasi Lab** | `[Perlu Diperbaiki]` | Form pengajuan peminjaman lab tanpa login (`Reservation.jsx`) dengan input identitas, keperluan, pemilihan slot tanggal/waktu, serta **upload surat peminjaman ruangan** (PDF/gambar). Validasi slot agar tidak bentrok dengan jadwal praktikum maupun reservasi `Pending`/`Disetujui` (mengecualikan `Ditolak`), serta memberikan kode booking / pelacakan status. |
 | **FR-SRV-06** | **Akses Dokumen & Modul Lab** | `[Baru]` | Halaman repositori dokumen publik untuk mengunduh SOP, tata tertib, formulir surat peminjaman, dan modul praktikum berdasarkan kategori. |
+| **FR-SRV-07** | **Survei Kepuasan Laboratorium** | `[Baru]` | Formulir survei kepuasan bagi mahasiswa/pengguna lab (penilaian fasilitas, kebersihan ruangan, dan pelayanan asisten dengan skala 1–5 serta kritik/saran) tanpa wajib login. Mendukung tampilan ringkasan indeks kepuasan layanan lab secara publik (**TBD**). |
 
 ### C. Sistem Administrasi
 
@@ -137,6 +138,7 @@ Setiap fitur diklasifikasikan statusnya terhadap kondisi repository saat ini:
 | **FR-ADM-07** | **Manajemen Artikel & Dokumentasi** | `[Perlu Diperbaiki]` | Melengkapi fitur tambah artikel yang sudah ada dengan fitur **Edit** dan **Hapus** artikel di UI AdminPanel, termasuk pembersihan file gambar lama di server saat artikel dihapus. |
 | **FR-ADM-08** | **Manajemen Dokumen** | `[Baru]` | Upload, kategorisasi, pembaruan, dan penghapusan dokumen/modul/SOP lab (PDF/DOCX) untuk ditampilkan di halaman Dokumen publik. |
 | **FR-ADM-09** | **Manajemen Pesan Kontak** | `[Perlu Diperbaiki]` | Melihat daftar pesan masuk (`GET /kontak`), menandai pesan sudah dibaca/ditindaklanjuti, dan menghapus pesan spam/lama. |
+| **FR-ADM-10** | **Manajemen & Rekap Survei Kepuasan** | `[Baru]` | Melihat dashboard rekapitulasi skor kepuasan per aspek dan per periode/semester, membaca daftar saran/masukan, serta mengekspor laporan survei untuk evaluasi Ketua Lab. |
 
 ---
 
@@ -221,6 +223,7 @@ Input Email & Password ──► POST /auth/login
 - `/artikel` — **Artikel & Dokumentasi Kegiatan** (Daftar Artikel, Pencarian/Filter Kategori)
   - `/artikel/:id` — **Detail Artikel** (Halaman khusus baca artikel lengkap)
 - `/dokumen` — **Pusat Dokumen & Modul** (SOP, Formulir, Modul Praktikum)
+- `/survei` — **Survei Kepuasan Lab** (Form penilaian layanan lab & informasi indeks kepuasan)
 - `/faq` — **Pusat Bantuan & FAQ** (Pertanyaan umum seputar praktikum & prosedur peminjaman lab)
 
 ### 10.2 Halaman Administrasi (Terproteksi Auth)
@@ -233,6 +236,7 @@ Input Email & Password ──► POST /auth/login
 - `/admin/artikel` — **Manajemen Artikel & Dokumentasi** (Create, Edit, Delete)
 - `/admin/dokumen` — **Manajemen Dokumen**
 - `/admin/kontak` — **Pesan Kontak Masuk**
+- `/admin/survei` — **Rekap Survei Kepuasan**
 - `/admin/pengguna` — **Manajemen Pengguna & Pengurus** (Khusus Super Admin)
 
 ---
@@ -258,6 +262,7 @@ Prioritas disusun berdasarkan urgensi perbaikan fondasi, dampak terhadap penggun
 3. **Manajemen Pengurus Dinamis:** Memindahkan data pengurus di `Pengurus.jsx` ke database agar bisa diperbarui setiap periode kepengurusan tanpa edit kode.
 4. **Manajemen Pesan Kontak Lanjutan:** Status *Sudah Dibaca* dan fitur hapus pesan di Admin Panel.
 5. **Halaman FAQ & Pusat Bantuan:** Daftar pertanyaan umum untuk mengurangi pertanyaan berulang di form kontak.
+6. **Survei Kepuasan Laboratorium:** Form survei kepuasan pengguna lab dan rekapitulasi evaluasinya di Admin Panel.
 
 ### Could Have (Opsional / Pengembangan Lanjutan - Fase 4)
 1. **Notifikasi Email Otomatis:** Pengiriman email konfirmasi saat reservasi dibuat, disetujui, atau ditolak.
@@ -312,6 +317,7 @@ Prioritas disusun berdasarkan urgensi perbaikan fondasi, dampak terhadap penggun
   - `inventories` (Inventaris & Fasilitas): `kodeBarang`, `nama`, `kategori` (`Ruangan` | `Perangkat Komputer` | `Jaringan` | `Riset` | `Lainnya`), `jumlah`, `kondisi` (`Baik` | `Rusak Ringan` | `Rusak Berat` | `Maintenance`), `lokasi`, `deskripsi`, `gambar`.
   - `documents` (Dokumen Lab): `judul`, `kategori` (`SOP` | `Modul Praktikum` | `Formulir` | `Tata Tertib`), `filePath`, `ukuranFile`, `diunggahOleh`, `createdAt`.
   - `pengurus` (Struktur Organisasi): `nama`, `nim`, `jabatan`, `divisi`, `periode`, `urutan`, `foto`.
+  - `surveys` (Survei Kepuasan): `nama` (opsional/anonim), `nim` (opsional), `kategoriLayanan` (`Praktikum` | `Peminjaman Lab` | `Fasilitas Umum`), `ratingFasilitas` (1–5), `ratingPelayanan` (1–5), `ratingKebersihan` (1–5), `saran`, `periode`, `createdAt`.
 
 ### 13.3 Arsitektur API (RESTful)
 - Standardisasi response JSON (`{ success, message, data, meta }`) dan HTTP status code yang konsisten.
@@ -414,3 +420,4 @@ Fitur-fitur berikut dapat dipertimbangkan setelah sistem inti berjalan stabil:
 2. **Ruang Lingkup Inventaris Publik:** Apakah halaman publik hanya menampilkan fasilitas & alat yang dapat dipinjam, atau seluruh daftar inventaris laboratorium.
 3. **Target Deployment:** Lokasi hosting backend Express & database MongoDB, serta kepastian penggunaan domain `devlabfortirta.cloud` (yang tercatat di `vite.config.js`).
 4. **Adopsi Fitur LMS Praktikum (`labinformatika.com`):** Konfirmasi apakah fitur LMS penuh (akun mahasiswa, absensi QR Code, pengumpulan tugas, dan sertifikat praktikum) tetap ditempatkan di *Future Improvements* (tahap lanjutan) atau perlu diprioritaskan lebih awal.
+5. **Visibilitas Hasil Survei Kepuasan:** Konfirmasi apakah ringkasan skor/indeks kepuasan lab ditampilkan di halaman publik (mis. Beranda atau `/survei`) atau hanya dapat diakses oleh Admin/Ketua Lab.
